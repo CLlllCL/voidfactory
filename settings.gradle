@@ -1,0 +1,15 @@
+pluginManagement {
+    repositories {
+        // 阿里云镜像（国内加速 Gradle 插件）
+        maven { url = 'https://maven.aliyun.com/repository/gradle-plugin' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+plugins {
+    // 自动下载 JDK 工具链（这里即 JDK 21）
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+rootProject.name = 'voidfactory'

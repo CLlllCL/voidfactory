@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "CRC",
+    "CCC"
+  ],
+  "key": {
+    "C": "minecraft:raw_copper_block",
+    "R": "minecraft:raw_iron_block"
+  },
+  "result": {
+    "id": "voidfactory:basic_void_miner",
+    "count": 1
+  }
+}

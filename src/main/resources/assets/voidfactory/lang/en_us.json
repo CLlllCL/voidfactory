@@ -1,0 +1,11 @@
+{
+  "creativetab.voidfactory.main": "Void Factory",
+  "itemGroup.voidfactory.main_tab": "Void Factory",
+  "block.voidfactory.basic_void_miner": "Basic Void Miner",
+  "container.voidfactory.basic_void_miner": "Basic Void Miner",
+  "button.voidfactory.start": "Start",
+  "button.voidfactory.stop": "Stop",
+  "tooltip.voidfactory.basic_void_miner.produces": "Produces: ",
+  "tooltip.voidfactory.basic_void_miner.time": "Production Time: ",
+  "tooltip.voidfactory.basic_void_miner.time.unit": "s"
+}

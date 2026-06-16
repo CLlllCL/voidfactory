@@ -1,0 +1,145 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.141'
+    id 'idea'
+}
+
+// 版本号与 mod 组来自 gradle.properties
+version = mod_version
+group = mod_group_id
+
+// 确保源码与编译目标都使用 UTF-8（路径含中文，避免编码报错）
+compileJava.options.encoding = 'UTF-8'
+compileTestJava.options.encoding = 'UTF-8'
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+repositories {
+    // 阿里云镜像优先（国内加速通用依赖）
+    maven { url = 'https://maven.aliyun.com/repository/public' }
+    mavenCentral()
+    // Parchment 映射仓库（阿里云不含，必须用官方源）
+    maven {
+        name = 'ParchmentMC'
+        url = 'https://maven.parchmentmc.org/'
+    }
+    // NeoForge 官方 Maven（userdev / installs 等，阿里云不含）
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases'
+    }
+}
+
+neoForge {
+    version = project.neo_version
+
+    // Parchment 可读化映射
+    parchment {
+        minecraftVersion = project.parchment_minecraft_version
+        mappingsVersion = project.parchment_mappings_version
+    }
+
+    runs {
+        // 客户端调试运行
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            programArguments.addAll '--username', 'Dev', '--uuid', '00000000-0000-0000-0000-000000000000'
+        }
+
+        // 服务端调试运行
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // 游戏测试服务器
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // 数据生成（datagen）：自动产出方块状态/模型/语言/配方 JSON
+        data {
+            data()
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// ============================================================================
+// 元数据模板生成：src/main/templates/META-INF/neoforge.mods.toml
+// 中的 ${...} 占位符会在此被 gradle.properties 中的值替换，输出到
+// build/generated/sources/modMetadata，并加入主资源集。
+// 注意：不要手写到 src/main/resources/META-INF，会与生成内容冲突。
+// ============================================================================
+var generateModMetadata = tasks.register("generateModMetadata", Copy) {
+    // ReplaceTokens 的 token key 不要带 @，filter 会自动匹配 @key@
+    var replaceProperties = [
+            'minecraft_version'       : minecraft_version.toString(),
+            'minecraft_version_range' : minecraft_version_range.toString(),
+            'neo_version'             : neo_version.toString(),
+            'neo_version_range'       : neo_version_range.toString(),
+            'loader_version_range'    : loader_version_range.toString(),
+            'mod_id'                  : mod_id.toString(),
+            'mod_name'                : mod_name.toString(),
+            'mod_license'             : mod_license.toString(),
+            'mod_version'             : mod_version.toString(),
+            'mod_authors'             : mod_authors.toString(),
+            'mod_description'         : mod_description.toString()
+    ]
+    inputs.properties replaceProperties
+    from("src/main/templates") {
+        filter(org.apache.tools.ant.filters.ReplaceTokens, tokens: replaceProperties)
+        filteringCharset = 'UTF-8'
+    }
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+// 让 IDE 同时识别 datagen 生成的资源
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+tasks.named('processResources', ProcessResources).configure {
+    // 默认就是 UTF-8，显式指定以应对含中文路径
+    filteringCharset = 'UTF-8'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// ============================================================================
+// 发布配置（一般玩家发布不需要，保留以防需要上传到 Maven）
+// ============================================================================
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}

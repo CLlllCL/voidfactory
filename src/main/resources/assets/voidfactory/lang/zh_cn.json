@@ -1,0 +1,11 @@
+{
+  "creativetab.voidfactory.main": "虚空工厂",
+  "itemGroup.voidfactory.main_tab": "虚空工厂",
+  "block.voidfactory.basic_void_miner": "基础虚空矿井",
+  "container.voidfactory.basic_void_miner": "基础虚空矿井",
+  "button.voidfactory.start": "开始",
+  "button.voidfactory.stop": "停止",
+  "tooltip.voidfactory.basic_void_miner.produces": "产物：",
+  "tooltip.voidfactory.basic_void_miner.time": "生产时间：",
+  "tooltip.voidfactory.basic_void_miner.time.unit": "秒"
+}

@@ -1,0 +1,39 @@
+# ============================================================================
+# neoforge.mods.toml —— NeoForge 1.21.1 的 mod 元数据模板
+# 文件中的 @...@ 占位符会被 build.gradle 的 generateModMetadata 任务
+# 用 gradle.properties 中的值替换后输出到 build/generated/sources/modMetadata。
+# 注意：不要把这个文件复制到 src/main/resources/META-INF（会与生成内容冲突）。
+# ============================================================================
+
+# NeoForge 1.21.x 的 modLoader 是 javafml（即 Java + FML）
+modLoader="javafml"
+loaderVersion="@loader_version_range@"
+license="@mod_license@"
+
+# 版本范围以 [614,) 这种区间表示
+[[mods]]
+modId="@mod_id@"
+version="@mod_version@"
+displayName="@mod_name@"
+authors="@mod_authors@"
+description="@mod_description@"
+
+# ============================================================================
+# 必需依赖：NeoForge 运行时本体
+# ============================================================================
+[[dependencies.@mod_id@]]
+    modId="neoforge"
+    type="required"
+    versionRange="@neo_version_range@"
+    ordering="NONE"
+    side="BOTH"
+
+# ============================================================================
+# 必需依赖：Minecraft 本体
+# ============================================================================
+[[dependencies.@mod_id@]]
+    modId="minecraft"
+    type="required"
+    versionRange="@minecraft_version_range@"
+    ordering="NONE"
+    side="BOTH"
