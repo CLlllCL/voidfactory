@@ -25,7 +25,7 @@ import java.util.List;
 /**
  * 基础虚空矿井的方块实体。
  *
- * <p>持有 27 槽内部存储、运行状态与生产进度，每 10 秒产出一次随机原矿产物。</p>
+ * <p>持有 27 槽内部存储、运行状态与生产进度，每 10 秒产出一次随机原矿/矿物产物。</p>
  */
 public class BasicVoidMinerBlockEntity extends BlockEntity implements MenuProvider {
 
@@ -46,13 +46,14 @@ public class BasicVoidMinerBlockEntity extends BlockEntity implements MenuProvid
     /** 基础生产间隔：10 秒 = 200 tick。 */
     private static final int BASE_INTERVAL = 200;
 
-    /** 可产出的物品池，五种产物概率平分。 */
+    /** 可产出的物品池，六种产物概率平分。 */
     private static final List<Item> OUTPUTS = List.of(
             Items.RAW_IRON,
             Items.RAW_COPPER,
             Items.RAW_GOLD,
             Items.REDSTONE,
-            Items.LAPIS_LAZULI
+            Items.LAPIS_LAZULI,
+            Items.COAL
     );
 
     /** @return 当前产物池（用于工具提示、配方查看等客户端展示）。 */

@@ -332,6 +332,164 @@ public static void onItemTooltip(ItemTooltipEvent event) {
 
 ---
 
+## 阶段 E：添加压缩方块（合成中间材料）（已完成）
+
+### E.1 需求
+
+为未来高级机器准备一批中间合成材料——**压缩块**。要求：
+
+1. 一次性新增 11 个压缩块：压缩铁块、压缩煤块、压缩铜块、压缩金块、压缩钻石块、压缩红石块、压缩青金石块、压缩绿宝石块、压缩石英块、压缩下界合金块、压缩萤石块。
+2. 每个压缩块均由 **3×3 = 9 个对应的原版方块**合成得到 1 个压缩块。
+3. 压缩块的材质**先复用原版对应方块的材质**（不创建新 PNG）。
+4. 压缩块的属性（硬度/抗爆/声音/工具要求）继承原版对应方块。
+
+### E.2 实现方案
+
+1. **方块属性继承**：所有压缩块使用 `BlockBehaviour.Properties.ofFullCopy(Blocks.<源方块>)`，这样硬度、挖掘等级、是否需要正确工具才会掉落等属性完全继承原版（例如压缩钻石块会自动要求铁镐才会掉落、压缩下界合金块需要钻石镐才会掉落）。
+2. **简单方块注册**：使用 `DeferredRegister.Blocks#registerSimpleBlock`，返回 `DeferredBlock<Block>`，不创建自定义 Block 子类。
+3. **物品注册**：在 `ModItems` 中使用 `registerSimpleBlockItem` 配套注册 `BlockItem`。
+4. **创造栏**：在 `ModCreativeTabs.MAIN_TAB` 的 `displayItems` 中追加所有压缩块。
+5. **模型**：每个方块的 block model 继承 `minecraft:block/cube_all`，纹理 `all` 直接引用 `minecraft:block/<原版纹理>`，无需新 PNG。
+
+### E.3 压缩块清单
+
+| 中文名 | Registry ID | 源原版方块 | 合成（3×3） |
+|---|---|---|---|
+| 压缩铁块 | `compressed_iron_block` | `iron_block` | 9× 铁块 |
+| 压缩煤块 | `compressed_coal_block` | `coal_block` | 9× 煤块 |
+| 压缩铜块 | `compressed_copper_block` | `copper_block` | 9× 铜块 |
+| 压缩金块 | `compressed_gold_block` | `gold_block` | 9× 金块 |
+| 压缩钻石块 | `compressed_diamond_block` | `diamond_block` | 9× 钻石块 |
+| 压缩红石块 | `compressed_redstone_block` | `redstone_block` | 9× 红石块 |
+| 压缩青金石块 | `compressed_lapis_block` | `lapis_block` | 9× 青金石块 |
+| 压缩绿宝石块 | `compressed_emerald_block` | `emerald_block` | 9× 绿宝石块 |
+| 压缩石英块 | `compressed_quartz_block` | `quartz_block` | 9× 石英块 |
+| 压缩下界合金块 | `compressed_netherite_block` | `netherite_block` | 9× 下界合金块 |
+| 压缩萤石块 | `compressed_glowstone_block` | `glowstone` | 9× 萤石 |
+
+### E.4 资源/数据文件（每个压缩块一套）
+
+对每个压缩块 `<id>`（共 11 个），均创建：
+
+- `assets/voidfactory/blockstates/<id>.json` — 单 variant 指向 block 模型。
+- `assets/voidfactory/models/block/<id>.json` — `parent: minecraft:block/cube_all`，`textures.all = minecraft:block/<源纹理>`。
+- `assets/voidfactory/models/item/<id>.json` — `parent: voidfactory:block/<id>`。
+- `data/voidfactory/recipe/<id>.json` — shaped 3×3，单一 key 指向原版方块，result count=1。
+- `data/voidfactory/loot_table/blocks/<id>.json` — 破坏掉落自身。
+
+语言文件 `zh_cn.json` / `en_us.json` 各新增 11 条 `block.voidfactory.<id>` 翻译。
+
+### E.5 注意事项
+
+- **1.21.1 数据包目录为单数**：`data/<modid>/recipe/`（非 `recipes/`）、`data/<modid>/loot_table/`（非 `loot_tables/`），与现有 `basic_void_miner` 保持一致。
+- **`ofFullCopy` 会完整继承原版属性**，包括 `requiresCorrectToolForDrops()`，因此高级矿物压缩块（钻石、下界合金）天然要求对应等级镐子才会掉落。
+- **纹理复用而非复制**：block model 直接引用 `minecraft:block/xxx` 路径，不向 `assets/voidfactory/textures/` 添加任何新文件。
+- **仅做压缩方向（9→1）合成**，未添加解压（1→9）配方；后续如需解压可补充 shapeless 配方。
+- 未来若需将压缩块用于高级机器合成，只需在对应机器的 recipe JSON 中引用 `voidfactory:compressed_xxx` 即可。
+
+---
+
+
+## 阶段 F：添加分级虚空矿井（已完成）
+
+### F.1 需求
+
+1. 为基础虚空矿井产物添加煤炭。
+2. 新增 4 台虚空矿井机器，全部复用基础虚空矿井贴图，UI / 格式 / 功能与基础虚空矿井保持一致：
+   - **虚空矿井（一级）**：`void_miner_t1`
+   - **虚空矿井（二级）**：`void_miner_t2`
+   - **虚空矿井（三级）**：`void_miner_t3`
+   - **维度虚空矿井**：`dimension_void_miner`
+3. 采用**逐层拷贝架构**：每台机器拥有独立的 Block / BlockEntity / Menu / Screen 类，不抽象为泛型。
+
+### F.2 参数设计
+
+| Registry ID | 中文名 | 基础间隔 | 单次产出数量 | 产物池 |
+|---|---|---|---|---|
+| `basic_void_miner` | 基础虚空矿井 | 10 秒（200 tick） | 1 | 粗铁、粗铜、粗金、红石、青金石、煤炭 |
+| `void_miner_t1` | 虚空矿井（一级） | 8 秒（160 tick） | 1–2 | 基础 + 钻石、绿宝石 |
+| `void_miner_t2` | 虚空矿井（二级） | 6 秒（120 tick） | 1–3 | 一级 + 下界石英、萤石粉 |
+| `void_miner_t3` | 虚空矿井（三级） | 4 秒（80 tick） | 1–4 | 二级 + 远古残骸 |
+| `dimension_void_miner` | 维度虚空矿井 | 2 秒（40 tick） | 1–5 | 动态 `c:ores` 标签全部矿石（空则回退到三级池） |
+
+### F.3 关键实现
+
+1. **修改基础矿井**：在 `BasicVoidMinerBlockEntity.OUTPUTS` 中追加 `Items.COAL`。
+2. **新增 Block 类**：
+   - `VoidMinerT1Block` / `VoidMinerT2Block` / `VoidMinerT3Block` / `DimensionVoidMinerBlock`
+   - 均继承 `Block` + `EntityBlock`，代码逻辑与 `BasicVoidMinerBlock` 保持一致。
+3. **新增 BlockEntity 类**：
+   - `VoidMinerT1BlockEntity` / `VoidMinerT2BlockEntity` / `VoidMinerT3BlockEntity` / `DimensionVoidMinerBlockEntity`
+   - 持有 27 槽 `ItemStackHandler`、运行状态与进度，使用 `BASE_INTERVAL` 与 `MAX_COUNT` 控制速度与产量。
+   - 产出逻辑为 `1 + level.random.nextInt(MAX_COUNT)`，并尝试插入内部存储。
+4. **新增 Menu / Screen 类**：
+   - `VoidMinerT1Menu` / ... / `DimensionVoidMinerMenu`
+   - `VoidMinerT1Screen` / ... / `DimensionVoidMinerScreen`
+   - 布局、尺寸、按钮位置与基础矿井完全一致。
+5. **注册类更新**：
+   - `ModBlocks`、`ModItems`、`ModBlockEntities`、`ModMenus`、`ModCreativeTabs`、`VoidFactoryClient` 均注册 4 台新机器。
+6. **资源文件**：
+   - 4 台新机器的 `blockstates` / `models/block` / `models/item` 全部指向 `voidfactory:block/basic_void_miner`，复用同一张贴图。
+   - 每个 ID 均配置 `data/voidfactory/recipe/<id>.json` 与 `data/voidfactory/loot_table/blocks/<id>.json`。
+7. **本地化**：
+   - `zh_cn.json` / `en_us.json` 新增 `block.voidfactory.<id>`、`container.voidfactory.<id>`、`tooltip.voidfactory.<id>.produces/.time/.time.unit`。
+   - 维度矿井 tooltip 使用 `tooltip.voidfactory.dimension_void_miner.produces_all` 概要显示，避免在大型整合包中列出数百种矿石。
+
+### F.4 维度矿井动态产物池
+
+- 使用 NeoForge 通用标签 `c:ores` 表示"全部矿石"：
+  ```java
+  public static final TagKey<Item> ORES_TAG =
+          TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ores"));
+  ```
+- 服务端每次产出时通过 `level.registryAccess().lookupOrThrow(Registries.ITEM).getTag(ORES_TAG)` 解析当前世界注册表，保证整合包矿物实时反映。
+- 若标签为空，回退到与三级矿井相同的固定产物池。
+
+### F.5 注意事项
+
+- **逐层拷贝而非泛型抽象**是应用户明确要求的实现方式；优点是便于理解、每台机器可独立调整，缺点是重复代码较多。
+- 维度矿井 tooltip 不列出具体矿石，防止在大型整合包中 tooltip 过长。
+- 语言文件需要为每台机器单独配置 `tooltip.<id>.produces` / `.time` / `.time.unit`。
+- 贴图复用通过模型 JSON 直接指向 `voidfactory:block/basic_void_miner`，无需复制 PNG。
+
+### F.6 新增/修改的主要文件
+
+Java 源码：
+- `src/main/java/com/voidfactory/blocks/entity/BasicVoidMinerBlockEntity.java`（修改：添加煤炭）
+- `src/main/java/com/voidfactory/blocks/VoidMinerT1Block.java`
+- `src/main/java/com/voidfactory/blocks/VoidMinerT2Block.java`
+- `src/main/java/com/voidfactory/blocks/VoidMinerT3Block.java`
+- `src/main/java/com/voidfactory/blocks/DimensionVoidMinerBlock.java`
+- `src/main/java/com/voidfactory/blocks/entity/VoidMinerT1BlockEntity.java`
+- `src/main/java/com/voidfactory/blocks/entity/VoidMinerT2BlockEntity.java`
+- `src/main/java/com/voidfactory/blocks/entity/VoidMinerT3BlockEntity.java`
+- `src/main/java/com/voidfactory/blocks/entity/DimensionVoidMinerBlockEntity.java`
+- `src/main/java/com/voidfactory/menus/VoidMinerT1Menu.java`
+- `src/main/java/com/voidfactory/menus/VoidMinerT2Menu.java`
+- `src/main/java/com/voidfactory/menus/VoidMinerT3Menu.java`
+- `src/main/java/com/voidfactory/menus/DimensionVoidMinerMenu.java`
+- `src/main/java/com/voidfactory/client/screens/VoidMinerT1Screen.java`
+- `src/main/java/com/voidfactory/client/screens/VoidMinerT2Screen.java`
+- `src/main/java/com/voidfactory/client/screens/VoidMinerT3Screen.java`
+- `src/main/java/com/voidfactory/client/screens/DimensionVoidMinerScreen.java`
+- `src/main/java/com/voidfactory/registration/ModBlocks.java`（修改）
+- `src/main/java/com/voidfactory/registration/ModItems.java`（修改）
+- `src/main/java/com/voidfactory/registration/ModBlockEntities.java`（修改）
+- `src/main/java/com/voidfactory/registration/ModMenus.java`（修改）
+- `src/main/java/com/voidfactory/registration/ModCreativeTabs.java`（修改）
+- `src/main/java/com/voidfactory/client/VoidFactoryClient.java`（修改）
+
+资源与数据文件（每个新机器各一套）：
+- `assets/voidfactory/blockstates/void_miner_t1.json` 等
+- `assets/voidfactory/models/block/void_miner_t1.json` 等
+- `assets/voidfactory/models/item/void_miner_t1.json` 等
+- `data/voidfactory/recipe/void_miner_t1.json` 等
+- `data/voidfactory/loot_table/blocks/void_miner_t1.json` 等
+- `assets/voidfactory/lang/zh_cn.json`（修改）
+- `assets/voidfactory/lang/en_us.json`（修改）
+
+---
+
 ## 四、构建与验证
 
 ### 4.1 构建命令
@@ -383,6 +541,16 @@ gradlew build --no-daemon --console=plain
 - [x] 外部物品管道可抽取物品（通过 `Capabilities.ItemHandler.BLOCK`）。
 - [x] 基础虚空矿井使用自定义 32×32 贴图，六面一致显示。
 - [x] 方块物品悬停提示显示全部产物与生产时间。
+- [x] 11 个压缩块（铁/煤/铜/金/钻石/红石/青金石/绿宝石/石英/下界合金/萤石）均可通过 9 个原版方块合成。
+- [x] 基础虚空矿井产物包含煤炭。
+- [x] 虚空矿井（一级/二级/三级）与维度虚空矿井出现在创造模式标签页。
+- [x] 新矿井合成配方可用。
+- [x] 新矿井 GUI 正常打开、开始/停止按钮可控。
+- [x] 新矿井按各自间隔产出，数量符合设计。
+- [x] 维度矿井动态读取 `c:ores` 标签（空则回退到三级池）。
+- [x] 新矿井 tooltip 显示产物/时间；维度矿井显示概要。
+- [x] 压缩块出现在创造模式标签页“虚空工厂”。
+- [x] 压缩块复用原版对应方块的材质与属性。
 
 ---
 
@@ -435,18 +603,34 @@ C:\A_Python\mc虚空工厂
 │       │           ├── VoidFactory.java
 │       │           ├── blocks
 │       │           │   ├── BasicVoidMinerBlock.java
+│       │           │   ├── VoidMinerT1Block.java
+│       │           │   ├── VoidMinerT2Block.java
+│       │           │   ├── VoidMinerT3Block.java
+│       │           │   ├── DimensionVoidMinerBlock.java
 │       │           │   └── entity
-│       │           │       └── BasicVoidMinerBlockEntity.java
+│       │           │       ├── BasicVoidMinerBlockEntity.java
+│       │           │       ├── VoidMinerT1BlockEntity.java
+│       │           │       ├── VoidMinerT2BlockEntity.java
+│       │           │       ├── VoidMinerT3BlockEntity.java
+│       │           │       └── DimensionVoidMinerBlockEntity.java
 │       │           ├── client
 │       │           │   ├── VoidFactoryClient.java
 │       │           │   └── screens
-│       │           │       └── BasicVoidMinerScreen.java
+│       │           │       ├── BasicVoidMinerScreen.java
+│       │           │       ├── VoidMinerT1Screen.java
+│       │           │       ├── VoidMinerT2Screen.java
+│       │           │       ├── VoidMinerT3Screen.java
+│       │           │       └── DimensionVoidMinerScreen.java
 │       │           ├── config
 │       │           │   └── VoidFactoryConfig.java
 │       │           ├── data
 │       │           │   └── DataGenerators.java
 │       │           ├── menus
-│       │           │   └── BasicVoidMinerMenu.java
+│       │           │   ├── BasicVoidMinerMenu.java
+│       │           │   ├── VoidMinerT1Menu.java
+│       │           │   ├── VoidMinerT2Menu.java
+│       │           │   ├── VoidMinerT3Menu.java
+│       │           │   └── DimensionVoidMinerMenu.java
 │       │           └── registration
 │       │               ├── ModBlocks.java
 │       │               ├── ModBlockEntities.java
@@ -460,15 +644,27 @@ C:\A_Python\mc虚空工厂
 │       │   ├── assets
 │       │   │   └── voidfactory
 │       │   │       ├── blockstates
-│       │   │       │   └── basic_void_miner.json
+│       │   │       │   ├── basic_void_miner.json
+│       │   │       │   ├── void_miner_t1.json
+│       │   │       │   ├── void_miner_t2.json
+│       │   │       │   ├── void_miner_t3.json
+│       │   │       │   └── dimension_void_miner.json
 │       │   │       ├── lang
 │       │   │       │   ├── en_us.json
 │       │   │       │   └── zh_cn.json
 │       │   │       ├── models
 │       │   │       │   ├── block
-│       │   │       │   │   └── basic_void_miner.json
+│       │   │       │   │   ├── basic_void_miner.json
+│       │   │       │   │   ├── void_miner_t1.json
+│       │   │       │   │   ├── void_miner_t2.json
+│       │   │       │   │   ├── void_miner_t3.json
+│       │   │       │   │   └── dimension_void_miner.json
 │       │   │       │   └── item
-│       │   │       │       └── basic_void_miner.json
+│       │   │       │       ├── basic_void_miner.json
+│       │   │       │       ├── void_miner_t1.json
+│       │   │       │       ├── void_miner_t2.json
+│       │   │       │       ├── void_miner_t3.json
+│       │   │       │       └── dimension_void_miner.json
 │       │   │       └── textures
 │       │   │           └── block
 │       │   │               └── basic_void_miner.png
@@ -476,9 +672,17 @@ C:\A_Python\mc虚空工厂
 │       │       └── voidfactory
 │       │           ├── loot_table
 │       │           │   └── blocks
-│       │           │       └── basic_void_miner.json
+│       │           │       ├── basic_void_miner.json
+│       │           │       ├── void_miner_t1.json
+│       │           │       ├── void_miner_t2.json
+│       │           │       ├── void_miner_t3.json
+│       │           │       └── dimension_void_miner.json
 │       │           └── recipe
-│       │               └── basic_void_miner.json
+│       │               ├── basic_void_miner.json
+│       │               ├── void_miner_t1.json
+│       │               ├── void_miner_t2.json
+│       │               ├── void_miner_t3.json
+│       │               └── dimension_void_miner.json
 │       └── templates
 │           └── META-INF
 │               └── neoforge.mods.toml

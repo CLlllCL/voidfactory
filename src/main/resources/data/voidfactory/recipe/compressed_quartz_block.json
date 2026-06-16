@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "QQQ",
+    "QQQ",
+    "QQQ"
+  ],
+  "key": {
+    "Q": "minecraft:quartz_block"
+  },
+  "result": {
+    "id": "voidfactory:compressed_quartz_block",
+    "count": 1
+  }
+}

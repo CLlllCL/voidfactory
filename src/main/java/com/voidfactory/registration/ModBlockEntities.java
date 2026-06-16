@@ -2,6 +2,10 @@ package com.voidfactory.registration;
 
 import com.voidfactory.VoidFactory;
 import com.voidfactory.blocks.entity.BasicVoidMinerBlockEntity;
+import com.voidfactory.blocks.entity.DimensionVoidMinerBlockEntity;
+import com.voidfactory.blocks.entity.VoidMinerT1BlockEntity;
+import com.voidfactory.blocks.entity.VoidMinerT2BlockEntity;
+import com.voidfactory.blocks.entity.VoidMinerT3BlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -39,6 +43,26 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("basic_void_miner",
                     () -> BlockEntityType.Builder.of(BasicVoidMinerBlockEntity::new, ModBlocks.BASIC_VOID_MINER.get()).build(null));
 
+    /** 虚空矿井（一级）的方块实体。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VoidMinerT1BlockEntity>> VOID_MINER_T1 =
+            BLOCK_ENTITIES.register("void_miner_t1",
+                    () -> BlockEntityType.Builder.of(VoidMinerT1BlockEntity::new, ModBlocks.VOID_MINER_T1.get()).build(null));
+
+    /** 虚空矿井（二级）的方块实体。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VoidMinerT2BlockEntity>> VOID_MINER_T2 =
+            BLOCK_ENTITIES.register("void_miner_t2",
+                    () -> BlockEntityType.Builder.of(VoidMinerT2BlockEntity::new, ModBlocks.VOID_MINER_T2.get()).build(null));
+
+    /** 虚空矿井（三级）的方块实体。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VoidMinerT3BlockEntity>> VOID_MINER_T3 =
+            BLOCK_ENTITIES.register("void_miner_t3",
+                    () -> BlockEntityType.Builder.of(VoidMinerT3BlockEntity::new, ModBlocks.VOID_MINER_T3.get()).build(null));
+
+    /** 维度虚空矿井的方块实体。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DimensionVoidMinerBlockEntity>> DIMENSION_VOID_MINER =
+            BLOCK_ENTITIES.register("dimension_void_miner",
+                    () -> BlockEntityType.Builder.of(DimensionVoidMinerBlockEntity::new, ModBlocks.DIMENSION_VOID_MINER.get()).build(null));
+
     /** 由主类在构造时调用。 */
     public static void register(IEventBus modEventBus) {
         BLOCK_ENTITIES.register(modEventBus);
@@ -50,6 +74,22 @@ public class ModBlockEntities {
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 BASIC_VOID_MINER.get(),
+                (blockEntity, side) -> blockEntity.getItemHandler());
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                VOID_MINER_T1.get(),
+                (blockEntity, side) -> blockEntity.getItemHandler());
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                VOID_MINER_T2.get(),
+                (blockEntity, side) -> blockEntity.getItemHandler());
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                VOID_MINER_T3.get(),
+                (blockEntity, side) -> blockEntity.getItemHandler());
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                DIMENSION_VOID_MINER.get(),
                 (blockEntity, side) -> blockEntity.getItemHandler());
     }
 

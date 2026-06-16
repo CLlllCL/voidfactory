@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "QLQ",
+    "LML",
+    "QLQ"
+  ],
+  "key": {
+    "Q": "voidfactory:compressed_quartz_block",
+    "L": "voidfactory:compressed_glowstone_block",
+    "M": "voidfactory:void_miner_t2"
+  },
+  "result": {
+    "id": "voidfactory:void_miner_t3",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DED",
+    "EME",
+    "DED"
+  ],
+  "key": {
+    "D": "voidfactory:compressed_diamond_block",
+    "E": "voidfactory:compressed_emerald_block",
+    "M": "voidfactory:void_miner_t1"
+  },
+  "result": {
+    "id": "voidfactory:void_miner_t2",
+    "count": 1
+  }
+}

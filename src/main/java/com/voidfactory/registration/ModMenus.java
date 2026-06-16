@@ -2,6 +2,10 @@ package com.voidfactory.registration;
 
 import com.voidfactory.VoidFactory;
 import com.voidfactory.menus.BasicVoidMinerMenu;
+import com.voidfactory.menus.DimensionVoidMinerMenu;
+import com.voidfactory.menus.VoidMinerT1Menu;
+import com.voidfactory.menus.VoidMinerT2Menu;
+import com.voidfactory.menus.VoidMinerT3Menu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
@@ -31,6 +35,22 @@ public class ModMenus {
     /** 基础虚空矿井的菜单类型。 */
     public static final DeferredHolder<MenuType<?>, MenuType<BasicVoidMinerMenu>> BASIC_VOID_MINER =
             MENUS.register("basic_void_miner", () -> IMenuTypeExtension.create(BasicVoidMinerMenu::new));
+
+    /** 虚空矿井（一级）的菜单类型。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<VoidMinerT1Menu>> VOID_MINER_T1 =
+            MENUS.register("void_miner_t1", () -> IMenuTypeExtension.create(VoidMinerT1Menu::new));
+
+    /** 虚空矿井（二级）的菜单类型。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<VoidMinerT2Menu>> VOID_MINER_T2 =
+            MENUS.register("void_miner_t2", () -> IMenuTypeExtension.create(VoidMinerT2Menu::new));
+
+    /** 虚空矿井（三级）的菜单类型。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<VoidMinerT3Menu>> VOID_MINER_T3 =
+            MENUS.register("void_miner_t3", () -> IMenuTypeExtension.create(VoidMinerT3Menu::new));
+
+    /** 维度虚空矿井的菜单类型。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<DimensionVoidMinerMenu>> DIMENSION_VOID_MINER =
+            MENUS.register("dimension_void_miner", () -> IMenuTypeExtension.create(DimensionVoidMinerMenu::new));
 
     /** 由主类在构造时调用。 */
     public static void register(IEventBus modEventBus) {

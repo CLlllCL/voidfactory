@@ -2,7 +2,15 @@ package com.voidfactory.client;
 
 import com.voidfactory.VoidFactory;
 import com.voidfactory.blocks.entity.BasicVoidMinerBlockEntity;
+import com.voidfactory.blocks.entity.DimensionVoidMinerBlockEntity;
+import com.voidfactory.blocks.entity.VoidMinerT1BlockEntity;
+import com.voidfactory.blocks.entity.VoidMinerT2BlockEntity;
+import com.voidfactory.blocks.entity.VoidMinerT3BlockEntity;
 import com.voidfactory.client.screens.BasicVoidMinerScreen;
+import com.voidfactory.client.screens.DimensionVoidMinerScreen;
+import com.voidfactory.client.screens.VoidMinerT1Screen;
+import com.voidfactory.client.screens.VoidMinerT2Screen;
+import com.voidfactory.client.screens.VoidMinerT3Screen;
 import com.voidfactory.registration.ModItems;
 import com.voidfactory.registration.ModMenus;
 import net.minecraft.ChatFormatting;
@@ -39,6 +47,10 @@ public final class VoidFactoryClient {
     @SubscribeEvent
     public static void registerMenuScreens(RegisterMenuScreensEvent event) {
         event.register(ModMenus.BASIC_VOID_MINER.get(), BasicVoidMinerScreen::new);
+        event.register(ModMenus.VOID_MINER_T1.get(), VoidMinerT1Screen::new);
+        event.register(ModMenus.VOID_MINER_T2.get(), VoidMinerT2Screen::new);
+        event.register(ModMenus.VOID_MINER_T3.get(), VoidMinerT3Screen::new);
+        event.register(ModMenus.DIMENSION_VOID_MINER.get(), DimensionVoidMinerScreen::new);
     }
 
     @SubscribeEvent
@@ -47,37 +59,50 @@ public final class VoidFactoryClient {
     }
 
     /**
-     * 为基础虚空矿井的方块物品添加生产信息提示。
+     * 为虚空矿井系列方块物品添加生产信息提示。
      *
      * <p>鼠标悬停在背包/容器中的方块物品上时，在方块名称下方追加：
      * <ul>
-     *   <li>可产出的全部产物列表（带颜色）</li>
-     *   <li>基础生产时间（默认 10 秒）</li>
+     *   <li>可产出的全部产物列表（带颜色；维度矿井显示概要）</li>
+     *   <li>基础生产时间</li>
      * </ul></p>
      */
     @SubscribeEvent
     public static void onItemTooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
-        if (!stack.is(ModItems.BASIC_VOID_MINER.get())) {
-            return;
-        }
-
         List<Component> tooltip = event.getToolTip();
         if (tooltip.isEmpty()) {
             return;
         }
 
-        tooltip.add(1, Component.empty());
-        tooltip.add(2, buildProducesLine());
-        tooltip.add(3, buildIntervalLine());
+        if (stack.is(ModItems.BASIC_VOID_MINER.get())) {
+            tooltip.add(1, Component.empty());
+            tooltip.add(2, buildProducesLine("basic_void_miner", BasicVoidMinerBlockEntity.getPossibleOutputs()));
+            tooltip.add(3, buildIntervalLine("basic_void_miner", BasicVoidMinerBlockEntity.getBaseIntervalTicks()));
+        } else if (stack.is(ModItems.VOID_MINER_T1.get())) {
+            tooltip.add(1, Component.empty());
+            tooltip.add(2, buildProducesLine("void_miner_t1", VoidMinerT1BlockEntity.getPossibleOutputs()));
+            tooltip.add(3, buildIntervalLine("void_miner_t1", VoidMinerT1BlockEntity.getBaseIntervalTicks()));
+        } else if (stack.is(ModItems.VOID_MINER_T2.get())) {
+            tooltip.add(1, Component.empty());
+            tooltip.add(2, buildProducesLine("void_miner_t2", VoidMinerT2BlockEntity.getPossibleOutputs()));
+            tooltip.add(3, buildIntervalLine("void_miner_t2", VoidMinerT2BlockEntity.getBaseIntervalTicks()));
+        } else if (stack.is(ModItems.VOID_MINER_T3.get())) {
+            tooltip.add(1, Component.empty());
+            tooltip.add(2, buildProducesLine("void_miner_t3", VoidMinerT3BlockEntity.getPossibleOutputs()));
+            tooltip.add(3, buildIntervalLine("void_miner_t3", VoidMinerT3BlockEntity.getBaseIntervalTicks()));
+        } else if (stack.is(ModItems.DIMENSION_VOID_MINER.get())) {
+            tooltip.add(1, Component.empty());
+            tooltip.add(2, Component.translatable("tooltip.voidfactory.dimension_void_miner.produces_all").withStyle(ChatFormatting.GOLD));
+            tooltip.add(3, buildIntervalLine("dimension_void_miner", DimensionVoidMinerBlockEntity.getBaseIntervalTicks()));
+        }
     }
 
-    private static Component buildProducesLine() {
-        MutableComponent line = Component.translatable("tooltip.voidfactory.basic_void_miner.produces")
+    private static Component buildProducesLine(String prefix, List<Item> outputs) {
+        MutableComponent line = Component.translatable("tooltip.voidfactory." + prefix + ".produces")
                 .withStyle(ChatFormatting.GOLD)
                 .append(" ");
 
-        List<Item> outputs = BasicVoidMinerBlockEntity.getPossibleOutputs();
         for (int i = 0; i < outputs.size(); i++) {
             Item item = outputs.get(i);
             line.append(Component.translatable(item.getDescriptionId()).withStyle(ChatFormatting.GREEN));
@@ -88,13 +113,13 @@ public final class VoidFactoryClient {
         return line;
     }
 
-    private static Component buildIntervalLine() {
-        int seconds = BasicVoidMinerBlockEntity.getBaseIntervalTicks() / 20;
-        return Component.translatable("tooltip.voidfactory.basic_void_miner.time")
+    private static Component buildIntervalLine(String prefix, int intervalTicks) {
+        int seconds = intervalTicks / 20;
+        return Component.translatable("tooltip.voidfactory." + prefix + ".time")
                 .withStyle(ChatFormatting.GOLD)
                 .append(" ")
                 .append(Component.literal(String.valueOf(seconds)).withStyle(ChatFormatting.AQUA))
-                .append(Component.translatable("tooltip.voidfactory.basic_void_miner.time.unit")
+                .append(Component.translatable("tooltip.voidfactory." + prefix + ".time.unit")
                         .withStyle(ChatFormatting.GRAY));
     }
 

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "NNN",
+    "NMN",
+    "NNN"
+  ],
+  "key": {
+    "N": "voidfactory:compressed_netherite_block",
+    "M": "voidfactory:void_miner_t3"
+  },
+  "result": {
+    "id": "voidfactory:dimension_void_miner",
+    "count": 1
+  }
+}

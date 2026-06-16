@@ -35,6 +35,23 @@ public class ModCreativeTabs {
                     .icon(() -> new ItemStack(Items.CRAFTING_TABLE))
                     .displayItems((params, output) -> {
                         output.accept(ModItems.BASIC_VOID_MINER.get());
+                        output.accept(ModItems.VOID_MINER_T1.get());
+                        output.accept(ModItems.VOID_MINER_T2.get());
+                        output.accept(ModItems.VOID_MINER_T3.get());
+                        output.accept(ModItems.DIMENSION_VOID_MINER.get());
+
+                        // 压缩块（合成中间材料）
+                        output.accept(ModItems.COMPRESSED_IRON_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_COAL_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_COPPER_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_GOLD_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_DIAMOND_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_REDSTONE_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_LAPIS_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_EMERALD_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_QUARTZ_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_NETHERITE_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_GLOWSTONE_BLOCK.get());
                     })
                     .build());
 
