@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WWW",
+    "WMW",
+    "WWW"
+  ],
+  "key": {
+    "W": "minecraft:wheat",
+    "M": "voidfactory:basic_void_miner"
+  },
+  "result": {
+    "id": "voidfactory:void_orchard_t1",
+    "count": 1
+  }
+}

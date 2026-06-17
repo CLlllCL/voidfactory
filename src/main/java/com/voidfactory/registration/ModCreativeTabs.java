@@ -40,6 +40,11 @@ public class ModCreativeTabs {
                         output.accept(ModItems.VOID_MINER_T3.get());
                         output.accept(ModItems.DIMENSION_VOID_MINER.get());
 
+                        // 新机器：树场 / 果园 / 采石场（一级）
+                        output.accept(ModItems.VOID_TREE_FARM_T1.get());
+                        output.accept(ModItems.VOID_ORCHARD_T1.get());
+                        output.accept(ModItems.VOID_QUARRY_T1.get());
+
                         // 压缩块（合成中间材料）
                         output.accept(ModItems.COMPRESSED_IRON_BLOCK.get());
                         output.accept(ModItems.COMPRESSED_COAL_BLOCK.get());

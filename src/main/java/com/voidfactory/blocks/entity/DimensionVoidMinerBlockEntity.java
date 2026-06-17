@@ -6,7 +6,6 @@ import com.voidfactory.registration.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -27,20 +26,27 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * 维度虚空矿井的方块实体。
  *
  * <p>持有 27 槽内部存储、运行状态与生产进度，每 2 秒产出一次，每次 1–5 个。
- * 产物池为 {@code c:ores} 标签下的全部矿物（含整合包添加的矿物），每次产出时动态从
- * 当前世界的注册表解析标签，保证整合包矿物变动即时反映。</p>
+ * 产物池由 {@code c:raw_materials}（粗矿）、{@code c:dusts}（矿粉）以及一组固定的
+ * 原矿直接掉落物组成，每次产出时动态从当前世界的注册表解析标签，保证整合包矿物
+ * 变动即时反映。</p>
  */
 public class DimensionVoidMinerBlockEntity extends BlockEntity implements MenuProvider {
 
-    /** {@code c:ores} 标签 —— NeoForge 提供的"全部矿石"统一标签。 */
-    public static final TagKey<Item> ORES_TAG =
-            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ores"));
+    /** {@code c:raw_materials} 标签 —— 对应绝大多数模组的粗矿。 */
+    public static final TagKey<Item> RAW_MATERIALS_TAG =
+            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "raw_materials"));
+
+    /** {@code c:dusts} 标签 —— 对应绝大多数模组的矿粉。 */
+    public static final TagKey<Item> DUSTS_TAG =
+            TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "dusts"));
 
     /** 内部存储空间：27 槽，与原版箱子一致。 */
     private final ItemStackHandler itemHandler = new ItemStackHandler(27) {
@@ -62,7 +68,19 @@ public class DimensionVoidMinerBlockEntity extends BlockEntity implements MenuPr
     /** 每次产出数量上限（实际产出 1..MAX_COUNT）。 */
     private static final int MAX_COUNT = 5;
 
-    /** 标签解析失败时回退使用的产物池（与三级矿井一致）。 */
+    /** 挖掘原矿时直接掉落的常见产物（不受粗矿/矿粉标签覆盖的物品）。 */
+    private static final List<Item> DIRECT_DROPS = List.of(
+            Items.REDSTONE,
+            Items.LAPIS_LAZULI,
+            Items.COAL,
+            Items.DIAMOND,
+            Items.EMERALD,
+            Items.QUARTZ,
+            Items.GLOWSTONE_DUST,
+            Items.ANCIENT_DEBRIS
+    );
+
+    /** 标签解析失败时回退使用的产物池：原版粗矿 + 固定直接掉落物。 */
     private static final List<Item> FALLBACK_OUTPUTS = List.of(
             Items.RAW_IRON,
             Items.RAW_COPPER,
@@ -78,14 +96,17 @@ public class DimensionVoidMinerBlockEntity extends BlockEntity implements MenuPr
     );
 
     /**
-     * 解析当前 {@code c:ores} 标签下的全部物品。
+     * 解析当前 {@code c:raw_materials} 与 {@code c:dusts} 标签，并合并固定直接掉落物。
      *
-     * <p>用于客户端提示展示等场景。若标签为空（极端情况）则回退到三级产物池。</p>
+     * <p>用于客户端提示展示等场景。若标签为空（极端情况）则回退到固定产物池。</p>
      */
     public static List<Item> getPossibleOutputs() {
-        List<Item> result = new ArrayList<>();
-        BuiltInRegistries.ITEM.getTag(ORES_TAG).ifPresent(holders ->
+        Set<Item> result = new LinkedHashSet<>();
+        BuiltInRegistries.ITEM.getTag(RAW_MATERIALS_TAG).ifPresent(holders ->
                 holders.forEach(holder -> result.add(holder.value())));
+        BuiltInRegistries.ITEM.getTag(DUSTS_TAG).ifPresent(holders ->
+                holders.forEach(holder -> result.add(holder.value())));
+        result.addAll(DIRECT_DROPS);
         return result.isEmpty() ? FALLBACK_OUTPUTS : List.copyOf(result);
     }
 
@@ -185,13 +206,16 @@ public class DimensionVoidMinerBlockEntity extends BlockEntity implements MenuPr
         }
     }
 
-    /** 从当前世界注册表解析 {@code c:ores} 标签产物池（空则回退）。 */
+    /** 从当前世界注册表解析 {@code c:raw_materials}、{@code c:dusts} 与固定直接掉落物（空则回退）。 */
     private List<Item> resolveOrePool() {
         HolderLookup.RegistryLookup<Item> registry = level.registryAccess().lookupOrThrow(Registries.ITEM);
-        List<Item> result = new ArrayList<>();
-        registry.get(ORES_TAG).ifPresent(holders ->
+        Set<Item> result = new LinkedHashSet<>();
+        registry.get(RAW_MATERIALS_TAG).ifPresent(holders ->
                 holders.stream().map(Holder::value).forEach(result::add));
-        return result.isEmpty() ? FALLBACK_OUTPUTS : result;
+        registry.get(DUSTS_TAG).ifPresent(holders ->
+                holders.stream().map(Holder::value).forEach(result::add));
+        result.addAll(DIRECT_DROPS);
+        return result.isEmpty() ? FALLBACK_OUTPUTS : new ArrayList<>(result);
     }
 
     @Override

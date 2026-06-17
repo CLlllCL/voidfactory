@@ -50,6 +50,18 @@ public class ModItems {
     public static final DeferredItem<BlockItem> DIMENSION_VOID_MINER =
             ITEMS.registerSimpleBlockItem("dimension_void_miner", ModBlocks.DIMENSION_VOID_MINER);
 
+    /** 虚空树场（一级）的方块物品。 */
+    public static final DeferredItem<BlockItem> VOID_TREE_FARM_T1 =
+            ITEMS.registerSimpleBlockItem("void_tree_farm_t1", ModBlocks.VOID_TREE_FARM_T1);
+
+    /** 虚空果园（一级）的方块物品。 */
+    public static final DeferredItem<BlockItem> VOID_ORCHARD_T1 =
+            ITEMS.registerSimpleBlockItem("void_orchard_t1", ModBlocks.VOID_ORCHARD_T1);
+
+    /** 虚空采石场（一级）的方块物品。 */
+    public static final DeferredItem<BlockItem> VOID_QUARRY_T1 =
+            ITEMS.registerSimpleBlockItem("void_quarry_t1", ModBlocks.VOID_QUARRY_T1);
+
     // ===== 压缩块的对应物品（BlockItem） =====
 
     public static final DeferredItem<BlockItem> COMPRESSED_IRON_BLOCK =

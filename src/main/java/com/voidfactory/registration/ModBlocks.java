@@ -6,6 +6,9 @@ import com.voidfactory.blocks.DimensionVoidMinerBlock;
 import com.voidfactory.blocks.VoidMinerT1Block;
 import com.voidfactory.blocks.VoidMinerT2Block;
 import com.voidfactory.blocks.VoidMinerT3Block;
+import com.voidfactory.blocks.VoidOrchardT1Block;
+import com.voidfactory.blocks.VoidQuarryT1Block;
+import com.voidfactory.blocks.VoidTreeFarmT1Block;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -64,6 +67,24 @@ public class ModBlocks {
     public static final DeferredBlock<Block> DIMENSION_VOID_MINER =
             BLOCKS.registerBlock("dimension_void_miner",
                     DimensionVoidMinerBlock::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE));
+
+    /** 虚空树场（一级）—— 8 秒产 1–2 个，产出六种原木 + 苹果 + 橡树树苗。 */
+    public static final DeferredBlock<Block> VOID_TREE_FARM_T1 =
+            BLOCKS.registerBlock("void_tree_farm_t1",
+                    VoidTreeFarmT1Block::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE));
+
+    /** 虚空果园（一级）—— 8 秒产 1–2 个，产出苹果/甜浆果/发光浆果/西瓜片/可可豆/紫颂果。 */
+    public static final DeferredBlock<Block> VOID_ORCHARD_T1 =
+            BLOCKS.registerBlock("void_orchard_t1",
+                    VoidOrchardT1Block::new,
+                    BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE));
+
+    /** 虚空采石场（一级）—— 8 秒产 1–2 个，产出圆石/石头/沙子等基础石材。 */
+    public static final DeferredBlock<Block> VOID_QUARRY_T1 =
+            BLOCKS.registerBlock("void_quarry_t1",
+                    VoidQuarryT1Block::new,
                     BlockBehaviour.Properties.ofFullCopy(Blocks.CRAFTING_TABLE));
 
     // ===== 压缩块：未来高级机器的中间合成材料（属性继承自原版对应方块） =====

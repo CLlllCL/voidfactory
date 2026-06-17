@@ -6,6 +6,9 @@ import com.voidfactory.blocks.entity.DimensionVoidMinerBlockEntity;
 import com.voidfactory.blocks.entity.VoidMinerT1BlockEntity;
 import com.voidfactory.blocks.entity.VoidMinerT2BlockEntity;
 import com.voidfactory.blocks.entity.VoidMinerT3BlockEntity;
+import com.voidfactory.blocks.entity.VoidOrchardT1BlockEntity;
+import com.voidfactory.blocks.entity.VoidQuarryT1BlockEntity;
+import com.voidfactory.blocks.entity.VoidTreeFarmT1BlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.bus.api.IEventBus;
@@ -63,6 +66,21 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("dimension_void_miner",
                     () -> BlockEntityType.Builder.of(DimensionVoidMinerBlockEntity::new, ModBlocks.DIMENSION_VOID_MINER.get()).build(null));
 
+    /** 虚空树场（一级）的方块实体。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VoidTreeFarmT1BlockEntity>> VOID_TREE_FARM_T1 =
+            BLOCK_ENTITIES.register("void_tree_farm_t1",
+                    () -> BlockEntityType.Builder.of(VoidTreeFarmT1BlockEntity::new, ModBlocks.VOID_TREE_FARM_T1.get()).build(null));
+
+    /** 虚空果园（一级）的方块实体。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VoidOrchardT1BlockEntity>> VOID_ORCHARD_T1 =
+            BLOCK_ENTITIES.register("void_orchard_t1",
+                    () -> BlockEntityType.Builder.of(VoidOrchardT1BlockEntity::new, ModBlocks.VOID_ORCHARD_T1.get()).build(null));
+
+    /** 虚空采石场（一级）的方块实体。 */
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VoidQuarryT1BlockEntity>> VOID_QUARRY_T1 =
+            BLOCK_ENTITIES.register("void_quarry_t1",
+                    () -> BlockEntityType.Builder.of(VoidQuarryT1BlockEntity::new, ModBlocks.VOID_QUARRY_T1.get()).build(null));
+
     /** 由主类在构造时调用。 */
     public static void register(IEventBus modEventBus) {
         BLOCK_ENTITIES.register(modEventBus);
@@ -90,6 +108,18 @@ public class ModBlockEntities {
         event.registerBlockEntity(
                 Capabilities.ItemHandler.BLOCK,
                 DIMENSION_VOID_MINER.get(),
+                (blockEntity, side) -> blockEntity.getItemHandler());
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                VOID_TREE_FARM_T1.get(),
+                (blockEntity, side) -> blockEntity.getItemHandler());
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                VOID_ORCHARD_T1.get(),
+                (blockEntity, side) -> blockEntity.getItemHandler());
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                VOID_QUARRY_T1.get(),
                 (blockEntity, side) -> blockEntity.getItemHandler());
     }
 

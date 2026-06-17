@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CCC",
+    "CMC",
+    "CCC"
+  ],
+  "key": {
+    "C": "minecraft:cobblestone",
+    "M": "voidfactory:basic_void_miner"
+  },
+  "result": {
+    "id": "voidfactory:void_quarry_t1",
+    "count": 1
+  }
+}

@@ -410,7 +410,7 @@ public static void onItemTooltip(ItemTooltipEvent event) {
 | `void_miner_t1` | 虚空矿井（一级） | 8 秒（160 tick） | 1–2 | 基础 + 钻石、绿宝石 |
 | `void_miner_t2` | 虚空矿井（二级） | 6 秒（120 tick） | 1–3 | 一级 + 下界石英、萤石粉 |
 | `void_miner_t3` | 虚空矿井（三级） | 4 秒（80 tick） | 1–4 | 二级 + 远古残骸 |
-| `dimension_void_miner` | 维度虚空矿井 | 2 秒（40 tick） | 1–5 | 动态 `c:ores` 标签全部矿石（空则回退到三级池） |
+| `dimension_void_miner` | 维度虚空矿井 | 2 秒（40 tick） | 1–5 | 动态 `c:raw_materials` 粗矿 + `c:dusts` 矿粉 + 固定直接掉落物（空则回退到原版粗矿+直接掉落物） |
 
 ### F.3 关键实现
 
@@ -437,13 +437,18 @@ public static void onItemTooltip(ItemTooltipEvent event) {
 
 ### F.4 维度矿井动态产物池
 
-- 使用 NeoForge 通用标签 `c:ores` 表示"全部矿石"：
+- 使用 NeoForge 通用标签组合产出池：
+  - `c:raw_materials`：绝大多数模组添加的粗矿（粗铁、粗铜、粗金、粗锇等）。
+  - `c:dusts`：绝大多数模组添加的矿粉（铁粉、金粉等）。
+  - 固定直接掉落物：红石粉、青金石、煤炭、钻石、绿宝石、石英、萤石粉、远古残骸。
   ```java
-  public static final TagKey<Item> ORES_TAG =
-          TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "ores"));
+  public static final TagKey<Item> RAW_MATERIALS_TAG =
+          TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "raw_materials"));
+  public static final TagKey<Item> DUSTS_TAG =
+          TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", "dusts"));
   ```
-- 服务端每次产出时通过 `level.registryAccess().lookupOrThrow(Registries.ITEM).getTag(ORES_TAG)` 解析当前世界注册表，保证整合包矿物实时反映。
-- 若标签为空，回退到与三级矿井相同的固定产物池。
+- 服务端每次产出时通过 `level.registryAccess().lookupOrThrow(Registries.ITEM).getTag(...)` 解析当前世界注册表，将两个标签与固定掉落物合并并去重，保证整合包矿物变动即时反映。
+- 若标签为空，回退到“原版粗矿 + 固定直接掉落物”。
 
 ### F.5 注意事项
 
@@ -487,6 +492,99 @@ Java 源码：
 - `data/voidfactory/loot_table/blocks/void_miner_t1.json` 等
 - `assets/voidfactory/lang/zh_cn.json`（修改）
 - `assets/voidfactory/lang/en_us.json`（修改）
+
+---
+
+## 阶段 G：新增虚空树场 / 虚空果园 / 虚空采石场（一级）（已完成）
+
+### G.1 需求
+
+在矿井系列之外，扩展三类不同主题的虚空产出机器，全部为**一级**，复用 `void_miner_t1` 的代码骨架（逐层拷贝架构）：
+
+1. **虚空树场（一级）**：`void_tree_farm_t1` —— 产出原木与树木副产品。
+2. **虚空果园（一级）**：`void_orchard_t1` —— 产出各类果实。
+3. **虚空采石场（一级）**：`void_quarry_t1` —— 产出基础石材类建材。
+
+三台机器的 GUI / 布局 / 按钮位置 / 27 槽存储 / 开始-停止逻辑全部与基础虚空矿井一致。
+
+### G.2 参数与产物池设计
+
+| Registry ID | 中文名 | 基础间隔 | 单次产出 | 产物池 |
+|---|---|---|---|---|
+| `void_tree_farm_t1` | 虚空树场（一级） | 8 秒（160 tick） | 1–2 | 橡木原木、白桦原木、云杉原木、丛林原木、金合欢原木、深色橡木原木、苹果、橡树树苗 |
+| `void_orchard_t1` | 虚空果园（一级） | 8 秒（160 tick） | 1–2 | 苹果、甜浆果、发光浆果、西瓜片、可可豆、紫颂果 |
+| `void_quarry_t1` | 虚空采石场（一级） | 8 秒（160 tick） | 1–2 | 圆石、石头、沙子、沙砾、安山岩、花岗岩、闪长岩、砂岩 |
+
+三台机器参数对齐 `void_miner_t1`：`BASE_INTERVAL = 160`、`MAX_COUNT = 2`、27 槽 `ItemStackHandler`、`PRODUCTION_RATE` 配置倍率生效。
+
+### G.3 贴图处理
+
+三台机器**物理复制** `basic_void_miner.png` 为各自命名的 PNG（而非模型 JSON 统一引用 basic_void_miner），这样将来替换贴图只需覆盖对应 PNG，无需改代码或模型：
+
+- `assets/voidfactory/textures/block/void_tree_farm_t1.png`
+- `assets/voidfactory/textures/block/void_orchard_t1.png`
+- `assets/voidfactory/textures/block/void_quarry_t1.png`
+
+每个 block model JSON 的 `textures.all` 指向各自的 `voidfactory:block/<id>`。
+
+### G.4 合成配方
+
+三台机器均以**基础虚空矿井**为中心，外围 ×8 为主题材料（与 void_miner_t1 升级链一致的"基础机器 + 8 主题材料"模式）：
+
+| 机器 | 中心 | 外围 ×8 |
+|---|---|---|
+| 虚空树场 | `basic_void_miner` | `minecraft:oak_log` |
+| 虚空果园 | `basic_void_miner` | `minecraft:wheat` |
+| 虚空采石场 | `basic_void_miner` | `minecraft:cobblestone` |
+
+### G.5 关键实现
+
+1. **逐层拷贝 `void_miner_t1` 四件套**：每台机器独立的 Block / BlockEntity / Menu / Screen 类，仅替换类名、Registry ID、OUTPUTS 产物池与本地化键。
+2. **BlockEntity**：`OUTPUTS` 改为对应主题的 `Items.XXX` 列表；`super(ModBlockEntities.VOID_TREE_FARM_T1.get(), ...)` 指向各自注册项；`getDisplayName()` 用各自 `container.voidfactory.<id>`；`serverTick` / `produceItem` / `toggleRunning` / `getPossibleOutputs` / `getBaseIntervalTicks` / NBT 存读 与 T1 完全一致。
+3. **注册类更新**：`ModBlocks` / `ModItems` / `ModBlockEntities`（含 capability）/ `ModMenus` / `ModCreativeTabs` / `VoidFactoryClient`（菜单屏幕注册 + tooltip 分支）各加 3 行。
+4. **资源文件**：每台各一套 `blockstates` / `models/block` / `models/item`（`cube_all` 指向各自贴图）/ `recipe` / `loot_table`。
+5. **本地化**：`zh_cn.json` / `en_us.json` 各新增 15 条（每台 5 条：`block.` / `container.` / `tooltip.<id>.produces` / `.time` / `.time.unit`）。
+
+### G.6 新增/修改的主要文件
+
+Java 源码（新增 12 个）：
+- `src/main/java/com/voidfactory/blocks/VoidTreeFarmT1Block.java`
+- `src/main/java/com/voidfactory/blocks/VoidOrchardT1Block.java`
+- `src/main/java/com/voidfactory/blocks/VoidQuarryT1Block.java`
+- `src/main/java/com/voidfactory/blocks/entity/VoidTreeFarmT1BlockEntity.java`
+- `src/main/java/com/voidfactory/blocks/entity/VoidOrchardT1BlockEntity.java`
+- `src/main/java/com/voidfactory/blocks/entity/VoidQuarryT1BlockEntity.java`
+- `src/main/java/com/voidfactory/menus/VoidTreeFarmT1Menu.java`
+- `src/main/java/com/voidfactory/menus/VoidOrchardT1Menu.java`
+- `src/main/java/com/voidfactory/menus/VoidQuarryT1Menu.java`
+- `src/main/java/com/voidfactory/client/screens/VoidTreeFarmT1Screen.java`
+- `src/main/java/com/voidfactory/client/screens/VoidOrchardT1Screen.java`
+- `src/main/java/com/voidfactory/client/screens/VoidQuarryT1Screen.java`
+
+注册类（修改 6 个）：
+- `src/main/java/com/voidfactory/registration/ModBlocks.java`
+- `src/main/java/com/voidfactory/registration/ModItems.java`
+- `src/main/java/com/voidfactory/registration/ModBlockEntities.java`
+- `src/main/java/com/voidfactory/registration/ModMenus.java`
+- `src/main/java/com/voidfactory/registration/ModCreativeTabs.java`
+- `src/main/java/com/voidfactory/client/VoidFactoryClient.java`
+
+资源与数据文件（每台各一套，共 15 JSON + 3 PNG）：
+- `assets/voidfactory/blockstates/void_tree_farm_t1.json` 等
+- `assets/voidfactory/models/block/void_tree_farm_t1.json` 等
+- `assets/voidfactory/models/item/void_tree_farm_t1.json` 等
+- `assets/voidfactory/textures/block/void_tree_farm_t1.png` 等（复制自 basic_void_miner.png）
+- `data/voidfactory/recipe/void_tree_farm_t1.json` 等
+- `data/voidfactory/loot_table/blocks/void_tree_farm_t1.json` 等
+- `assets/voidfactory/lang/zh_cn.json`（修改）
+- `assets/voidfactory/lang/en_us.json`（修改）
+
+### G.7 注意事项
+
+- 与阶段 F 保持一致的「逐层拷贝而非泛型抽象」实现方式，每台机器可独立调整产物池与速度。
+- 贴图采用**物理复制**而非模型引用复用，方便后续单独换皮。
+- 三台机器仍复用 `basic_void_miner` 的 GUI 面板与按钮（灰色面板 + 开始/停止），未做主题化美术。
+- tooltip 通过 `buildProducesLine` / `buildIntervalLine` 自动列出全部产物与 8 秒生产时间。
 
 ---
 
@@ -607,12 +705,18 @@ C:\A_Python\mc虚空工厂
 │       │           │   ├── VoidMinerT2Block.java
 │       │           │   ├── VoidMinerT3Block.java
 │       │           │   ├── DimensionVoidMinerBlock.java
+│       │           │   ├── VoidTreeFarmT1Block.java
+│       │           │   ├── VoidOrchardT1Block.java
+│       │           │   ├── VoidQuarryT1Block.java
 │       │           │   └── entity
 │       │           │       ├── BasicVoidMinerBlockEntity.java
 │       │           │       ├── VoidMinerT1BlockEntity.java
 │       │           │       ├── VoidMinerT2BlockEntity.java
 │       │           │       ├── VoidMinerT3BlockEntity.java
-│       │           │       └── DimensionVoidMinerBlockEntity.java
+│       │           │       ├── DimensionVoidMinerBlockEntity.java
+│       │           │       ├── VoidTreeFarmT1BlockEntity.java
+│       │           │       ├── VoidOrchardT1BlockEntity.java
+│       │           │       └── VoidQuarryT1BlockEntity.java
 │       │           ├── client
 │       │           │   ├── VoidFactoryClient.java
 │       │           │   └── screens
@@ -620,7 +724,10 @@ C:\A_Python\mc虚空工厂
 │       │           │       ├── VoidMinerT1Screen.java
 │       │           │       ├── VoidMinerT2Screen.java
 │       │           │       ├── VoidMinerT3Screen.java
-│       │           │       └── DimensionVoidMinerScreen.java
+│       │           │       ├── DimensionVoidMinerScreen.java
+│       │           │       ├── VoidTreeFarmT1Screen.java
+│       │           │       ├── VoidOrchardT1Screen.java
+│       │           │       └── VoidQuarryT1Screen.java
 │       │           ├── config
 │       │           │   └── VoidFactoryConfig.java
 │       │           ├── data
@@ -630,7 +737,10 @@ C:\A_Python\mc虚空工厂
 │       │           │   ├── VoidMinerT1Menu.java
 │       │           │   ├── VoidMinerT2Menu.java
 │       │           │   ├── VoidMinerT3Menu.java
-│       │           │   └── DimensionVoidMinerMenu.java
+│       │           │   ├── DimensionVoidMinerMenu.java
+│       │           │   ├── VoidTreeFarmT1Menu.java
+│       │           │   ├── VoidOrchardT1Menu.java
+│       │           │   └── VoidQuarryT1Menu.java
 │       │           └── registration
 │       │               ├── ModBlocks.java
 │       │               ├── ModBlockEntities.java
@@ -648,7 +758,10 @@ C:\A_Python\mc虚空工厂
 │       │   │       │   ├── void_miner_t1.json
 │       │   │       │   ├── void_miner_t2.json
 │       │   │       │   ├── void_miner_t3.json
-│       │   │       │   └── dimension_void_miner.json
+│       │   │       │   ├── dimension_void_miner.json
+│       │   │       │   ├── void_tree_farm_t1.json
+│       │   │       │   ├── void_orchard_t1.json
+│       │   │       │   └── void_quarry_t1.json
 │       │   │       ├── lang
 │       │   │       │   ├── en_us.json
 │       │   │       │   └── zh_cn.json
@@ -658,16 +771,25 @@ C:\A_Python\mc虚空工厂
 │       │   │       │   │   ├── void_miner_t1.json
 │       │   │       │   │   ├── void_miner_t2.json
 │       │   │       │   │   ├── void_miner_t3.json
-│       │   │       │   │   └── dimension_void_miner.json
+│       │   │       │   │   ├── dimension_void_miner.json
+│       │   │       │   │   ├── void_tree_farm_t1.json
+│       │   │       │   │   ├── void_orchard_t1.json
+│       │   │       │   │   └── void_quarry_t1.json
 │       │   │       │   └── item
 │       │   │       │       ├── basic_void_miner.json
 │       │   │       │       ├── void_miner_t1.json
 │       │   │       │       ├── void_miner_t2.json
 │       │   │       │       ├── void_miner_t3.json
-│       │   │       │       └── dimension_void_miner.json
+│       │   │       │       ├── dimension_void_miner.json
+│       │   │       │       ├── void_tree_farm_t1.json
+│       │   │       │       ├── void_orchard_t1.json
+│       │   │       │       └── void_quarry_t1.json
 │       │   │       └── textures
 │       │   │           └── block
-│       │   │               └── basic_void_miner.png
+│       │   │               ├── basic_void_miner.png
+│       │   │               ├── void_tree_farm_t1.png
+│       │   │               ├── void_orchard_t1.png
+│       │   │               └── void_quarry_t1.png
 │       │   └── data
 │       │       └── voidfactory
 │       │           ├── loot_table
@@ -676,13 +798,19 @@ C:\A_Python\mc虚空工厂
 │       │           │       ├── void_miner_t1.json
 │       │           │       ├── void_miner_t2.json
 │       │           │       ├── void_miner_t3.json
-│       │           │       └── dimension_void_miner.json
+│       │           │       ├── dimension_void_miner.json
+│       │           │       ├── void_tree_farm_t1.json
+│       │           │       ├── void_orchard_t1.json
+│       │           │       └── void_quarry_t1.json
 │       │           └── recipe
 │       │               ├── basic_void_miner.json
 │       │               ├── void_miner_t1.json
 │       │               ├── void_miner_t2.json
 │       │               ├── void_miner_t3.json
-│       │               └── dimension_void_miner.json
+│       │               ├── dimension_void_miner.json
+│       │               ├── void_tree_farm_t1.json
+│       │               ├── void_orchard_t1.json
+│       │               └── void_quarry_t1.json
 │       └── templates
 │           └── META-INF
 │               └── neoforge.mods.toml
@@ -693,4 +821,4 @@ C:\A_Python\mc虚空工厂
 
 ## 九、最后更新时间
 
-2026-06-16
+2026-06-17

@@ -6,6 +6,9 @@ import com.voidfactory.menus.DimensionVoidMinerMenu;
 import com.voidfactory.menus.VoidMinerT1Menu;
 import com.voidfactory.menus.VoidMinerT2Menu;
 import com.voidfactory.menus.VoidMinerT3Menu;
+import com.voidfactory.menus.VoidOrchardT1Menu;
+import com.voidfactory.menus.VoidQuarryT1Menu;
+import com.voidfactory.menus.VoidTreeFarmT1Menu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.IEventBus;
@@ -51,6 +54,18 @@ public class ModMenus {
     /** 维度虚空矿井的菜单类型。 */
     public static final DeferredHolder<MenuType<?>, MenuType<DimensionVoidMinerMenu>> DIMENSION_VOID_MINER =
             MENUS.register("dimension_void_miner", () -> IMenuTypeExtension.create(DimensionVoidMinerMenu::new));
+
+    /** 虚空树场（一级）的菜单类型。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<VoidTreeFarmT1Menu>> VOID_TREE_FARM_T1 =
+            MENUS.register("void_tree_farm_t1", () -> IMenuTypeExtension.create(VoidTreeFarmT1Menu::new));
+
+    /** 虚空果园（一级）的菜单类型。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<VoidOrchardT1Menu>> VOID_ORCHARD_T1 =
+            MENUS.register("void_orchard_t1", () -> IMenuTypeExtension.create(VoidOrchardT1Menu::new));
+
+    /** 虚空采石场（一级）的菜单类型。 */
+    public static final DeferredHolder<MenuType<?>, MenuType<VoidQuarryT1Menu>> VOID_QUARRY_T1 =
+            MENUS.register("void_quarry_t1", () -> IMenuTypeExtension.create(VoidQuarryT1Menu::new));
 
     /** 由主类在构造时调用。 */
     public static void register(IEventBus modEventBus) {

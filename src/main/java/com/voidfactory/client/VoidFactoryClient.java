@@ -6,11 +6,17 @@ import com.voidfactory.blocks.entity.DimensionVoidMinerBlockEntity;
 import com.voidfactory.blocks.entity.VoidMinerT1BlockEntity;
 import com.voidfactory.blocks.entity.VoidMinerT2BlockEntity;
 import com.voidfactory.blocks.entity.VoidMinerT3BlockEntity;
+import com.voidfactory.blocks.entity.VoidOrchardT1BlockEntity;
+import com.voidfactory.blocks.entity.VoidQuarryT1BlockEntity;
+import com.voidfactory.blocks.entity.VoidTreeFarmT1BlockEntity;
 import com.voidfactory.client.screens.BasicVoidMinerScreen;
 import com.voidfactory.client.screens.DimensionVoidMinerScreen;
 import com.voidfactory.client.screens.VoidMinerT1Screen;
 import com.voidfactory.client.screens.VoidMinerT2Screen;
 import com.voidfactory.client.screens.VoidMinerT3Screen;
+import com.voidfactory.client.screens.VoidOrchardT1Screen;
+import com.voidfactory.client.screens.VoidQuarryT1Screen;
+import com.voidfactory.client.screens.VoidTreeFarmT1Screen;
 import com.voidfactory.registration.ModItems;
 import com.voidfactory.registration.ModMenus;
 import net.minecraft.ChatFormatting;
@@ -51,6 +57,9 @@ public final class VoidFactoryClient {
         event.register(ModMenus.VOID_MINER_T2.get(), VoidMinerT2Screen::new);
         event.register(ModMenus.VOID_MINER_T3.get(), VoidMinerT3Screen::new);
         event.register(ModMenus.DIMENSION_VOID_MINER.get(), DimensionVoidMinerScreen::new);
+        event.register(ModMenus.VOID_TREE_FARM_T1.get(), VoidTreeFarmT1Screen::new);
+        event.register(ModMenus.VOID_ORCHARD_T1.get(), VoidOrchardT1Screen::new);
+        event.register(ModMenus.VOID_QUARRY_T1.get(), VoidQuarryT1Screen::new);
     }
 
     @SubscribeEvent
@@ -95,6 +104,18 @@ public final class VoidFactoryClient {
             tooltip.add(1, Component.empty());
             tooltip.add(2, Component.translatable("tooltip.voidfactory.dimension_void_miner.produces_all").withStyle(ChatFormatting.GOLD));
             tooltip.add(3, buildIntervalLine("dimension_void_miner", DimensionVoidMinerBlockEntity.getBaseIntervalTicks()));
+        } else if (stack.is(ModItems.VOID_TREE_FARM_T1.get())) {
+            tooltip.add(1, Component.empty());
+            tooltip.add(2, buildProducesLine("void_tree_farm_t1", VoidTreeFarmT1BlockEntity.getPossibleOutputs()));
+            tooltip.add(3, buildIntervalLine("void_tree_farm_t1", VoidTreeFarmT1BlockEntity.getBaseIntervalTicks()));
+        } else if (stack.is(ModItems.VOID_ORCHARD_T1.get())) {
+            tooltip.add(1, Component.empty());
+            tooltip.add(2, buildProducesLine("void_orchard_t1", VoidOrchardT1BlockEntity.getPossibleOutputs()));
+            tooltip.add(3, buildIntervalLine("void_orchard_t1", VoidOrchardT1BlockEntity.getBaseIntervalTicks()));
+        } else if (stack.is(ModItems.VOID_QUARRY_T1.get())) {
+            tooltip.add(1, Component.empty());
+            tooltip.add(2, buildProducesLine("void_quarry_t1", VoidQuarryT1BlockEntity.getPossibleOutputs()));
+            tooltip.add(3, buildIntervalLine("void_quarry_t1", VoidQuarryT1BlockEntity.getBaseIntervalTicks()));
         }
     }
 
