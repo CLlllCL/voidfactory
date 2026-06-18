@@ -57,6 +57,42 @@ public class ModCreativeTabs {
                         output.accept(ModItems.COMPRESSED_QUARTZ_BLOCK.get());
                         output.accept(ModItems.COMPRESSED_NETHERITE_BLOCK.get());
                         output.accept(ModItems.COMPRESSED_GLOWSTONE_BLOCK.get());
+
+                        // 普通高频合成原料压缩块
+                        output.accept(ModItems.COMPRESSED_OAK_LOG.get());
+                        output.accept(ModItems.COMPRESSED_SPRUCE_LOG.get());
+                        output.accept(ModItems.COMPRESSED_BIRCH_LOG.get());
+                        output.accept(ModItems.COMPRESSED_COBBLESTONE.get());
+                        output.accept(ModItems.COMPRESSED_STONE.get());
+                        output.accept(ModItems.COMPRESSED_GRANITE.get());
+                        output.accept(ModItems.COMPRESSED_DIORITE.get());
+                        output.accept(ModItems.COMPRESSED_ANDESITE.get());
+                        output.accept(ModItems.COMPRESSED_SAND.get());
+                        output.accept(ModItems.COMPRESSED_RED_SAND.get());
+                        output.accept(ModItems.COMPRESSED_GRAVEL.get());
+                        output.accept(ModItems.COMPRESSED_CLAY.get());
+                        output.accept(ModItems.COMPRESSED_DIRT.get());
+                        output.accept(ModItems.COMPRESSED_NETHERRACK.get());
+                        output.accept(ModItems.COMPRESSED_OBSIDIAN.get());
+                        output.accept(ModItems.COMPRESSED_GLASS.get());
+                        output.accept(ModItems.COMPRESSED_BRICK_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_NETHER_BRICK.get());
+                        output.accept(ModItems.COMPRESSED_SANDSTONE.get());
+                        output.accept(ModItems.COMPRESSED_WHEAT_BLOCK.get());
+
+                        // 稀有原版方块压缩块（需推进进度获取原料）
+                        output.accept(ModItems.COMPRESSED_END_STONE.get());
+                        output.accept(ModItems.COMPRESSED_PURPUR_BLOCK.get());
+                        output.accept(ModItems.COMPRESSED_PRISMARINE.get());
+                        output.accept(ModItems.COMPRESSED_BLUE_ICE.get());
+                        output.accept(ModItems.COMPRESSED_DEEPSLATE.get());
+                        output.accept(ModItems.COMPRESSED_BONE_BLOCK.get());
+
+                        // 双重压缩块（9 个一级压缩块合成，高级合成材料）
+                        output.accept(ModItems.DOUBLE_COMPRESSED_IRON_BLOCK.get());
+                        output.accept(ModItems.DOUBLE_COMPRESSED_GOLD_BLOCK.get());
+                        output.accept(ModItems.DOUBLE_COMPRESSED_DIAMOND_BLOCK.get());
+                        output.accept(ModItems.DOUBLE_COMPRESSED_NETHERITE_BLOCK.get());
                     })
                     .build());
 

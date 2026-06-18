@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "III",
+    "III"
+  ],
+  "key": {
+    "I": "minecraft:spruce_log"
+  },
+  "result": {
+    "id": "voidfactory:compressed_spruce_log",
+    "count": 1
+  }
+}
